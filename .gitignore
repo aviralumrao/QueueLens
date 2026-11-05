@@ -1,0 +1,10 @@
+# Build output and dependencies
+backend/target/
+frontend/node_modules/
+frontend/dist/
+
+# IDE and OS files
+.idea/
+.vscode/
+*.iml
+.DS_Store
