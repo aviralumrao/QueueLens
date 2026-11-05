@@ -197,4 +197,4 @@ Email or SMS reminders, QR-code checkout and return, multi-unit availability (fo
 
 ## Hosting (optional)
 
-Free tiers change often, so check each provider's current terms. A common free setup is managed PostgreSQL on Neon, the Spring Boot backend on Render (deployed with a Dockerfile), and the React build on Vercel or Netlify. Before deploying, move the database settings in `application.properties` to environment variables and remove the demo credentials.
+Free tiers change often, so check each provider's current terms. A common free setup is managed PostgreSQL on Neon, the Spring Boot backend on Render (deployed with a Dockerfile), and the React build on Vercel or Netlify. For Vercel, set the project Root Directory to `frontend`; `frontend/vercel.json` rewrites direct requests such as `/equipment` to the React app so refreshing client-side routes works. For Netlify, configure an equivalent SPA fallback rewrite. Before deploying, move the database settings in `application.properties` to environment variables and remove the demo credentials.
