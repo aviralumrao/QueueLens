@@ -53,7 +53,7 @@ CREATE DATABASE queueless;
 ```
 
 ### 2. Backend
-From the project root, copy `backend/.env.example` to `backend/.env` and replace the example values with your Neon connection details. Set `DB_URL` to the JDBC form of the Neon URL (for example, change `postgresql://USER:PASSWORD@HOST/DATABASE?sslmode=require` to `jdbc:postgresql://HOST/DATABASE?sslmode=require`), then set `DB_USERNAME` and `DB_PASSWORD` from that connection string. Use the exact Neon host (including `-pooler` if you chose the pooled connection). The local `.env` file is git-ignored; do not put real credentials in `.env.example`.
+From the project root, copy `backend/.env.example` to `backend/.env` and replace the example values with your Neon connection details. Set `DB_URL` to the JDBC form of the Neon URL (for example, change `postgresql://USER:PASSWORD@HOST/DATABASE?sslmode=require` to `jdbc:postgresql://HOST/DATABASE?sslmode=require`), then set `DB_USERNAME` and `DB_PASSWORD` from that connection string. Use the exact Neon host (including `-pooler` if you chose the pooled connection). Set `CORS_ALLOWED_ORIGIN` to the frontend's origin; it defaults to `http://localhost:5173`. The local `.env` file is git-ignored; do not put real credentials in `.env.example`.
 
 Then run:
 ```bash
@@ -63,6 +63,8 @@ mvn spring-boot:run
 Hibernate creates the tables on first start, and sample users and equipment are added automatically.
 
 ### 3. Frontend
+Copy `frontend/.env.example` to `frontend/.env` and set `VITE_API_BASE_URL` to the backend server's base URL, without a trailing slash or `/api`. For local development, the default is `http://localhost:8080`. All frontend API requests use this value; set it before building the frontend for deployment.
+
 In a second terminal:
 ```bash
 cd frontend

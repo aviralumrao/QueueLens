@@ -2,6 +2,7 @@
 // and is cleared when the tab closes.
 
 const KEY = 'queueless.auth';
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
 let authHeader = sessionStorage.getItem(KEY);
 let onUnauthorized = () => {};
 
@@ -38,13 +39,13 @@ async function request(path, { method = 'GET', body, silent401 = false } = {}) {
 
   let res;
   try {
-    res = await fetch('/api' + path, {
+    res = await fetch(`${API_BASE_URL}/api${path}`, {
       method,
       headers,
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
   } catch {
-    throw new ApiError("Can't reach the server. Is the backend running on port 8080?", 0);
+    throw new ApiError('Cannot reach the backend. Check the API base URL and your connection.', 0);
   }
 
   if (res.status === 401) {
