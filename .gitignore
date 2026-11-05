@@ -1,5 +1,6 @@
 # Build output and dependencies
 backend/target/
+backend/.env
 frontend/node_modules/
 frontend/dist/
 

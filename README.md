@@ -53,7 +53,9 @@ CREATE DATABASE queueless;
 ```
 
 ### 2. Backend
-Open `backend/src/main/resources/application.properties` and set your PostgreSQL username and password. Then:
+From the project root, copy `backend/.env.example` to `backend/.env` and replace the example values with your Neon connection details. Set `DB_URL` to the JDBC form of the Neon URL (for example, change `postgresql://USER:PASSWORD@HOST/DATABASE?sslmode=require` to `jdbc:postgresql://HOST/DATABASE?sslmode=require`), then set `DB_USERNAME` and `DB_PASSWORD` from that connection string. Use the exact Neon host (including `-pooler` if you chose the pooled connection). The local `.env` file is git-ignored; do not put real credentials in `.env.example`.
+
+Then run:
 ```bash
 cd backend
 mvn spring-boot:run

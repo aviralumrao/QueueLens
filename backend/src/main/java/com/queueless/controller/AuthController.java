@@ -29,7 +29,6 @@ public class AuthController {
         userService.registerStudent(req.name(), req.email(), req.password());
     }
 
-    /** Used by the React app to check credentials and learn the user's role. */
     @GetMapping("/me")
     public MeResponse me(Authentication auth) {
         User u = userRepository.findByEmail(auth.getName())

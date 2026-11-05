@@ -14,7 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import static org.junit.jupiter.api.Assertions.*;
 
-// Needs the PostgreSQL database from application.properties to be running.
+// Requires a PostgreSQL database configured via backend/.env or environment variables.
 @SpringBootTest
 @Transactional
 class BookingServiceTest {
@@ -36,13 +36,13 @@ class BookingServiceTest {
     }
 
     @Test
-    void overlappingBookingIsRejected() { // 11-1 vs existing 10-12
+    void overlappingBookingIsRejected() {
         assertThrows(BookingConflictException.class, () ->
                 bookingService.createBooking(new BookingRequest(scope.getId(), day.withHour(11), day.withHour(13)), "t@test.com"));
     }
 
     @Test
-    void backToBackBookingIsAllowed() { // 12-1 vs existing 10-12
+    void backToBackBookingIsAllowed() {
         assertDoesNotThrow(() ->
                 bookingService.createBooking(new BookingRequest(scope.getId(), day.withHour(12), day.withHour(13)), "t@test.com"));
     }

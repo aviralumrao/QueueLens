@@ -47,7 +47,6 @@ export default function Login() {
         <button className="btn" type="submit" disabled={busy}>{busy ? 'Logging in' : 'Log in'}</button>
       </form>
       <p className="switch">New here? <Link to="/register">Create a student account</Link></p>
-      <p className="demo">Demo accounts: student@queueless.com / student123, admin@queueless.com / admin123</p>
     </main>
   );
 }
