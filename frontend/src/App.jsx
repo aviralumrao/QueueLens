@@ -8,6 +8,7 @@ import EquipmentDetail from './pages/EquipmentDetail.jsx';
 import MyBookings from './pages/MyBookings.jsx';
 import AdminRequests from './pages/AdminRequests.jsx';
 import AdminEquipment from './pages/AdminEquipment.jsx';
+import Landing from './pages/Landing.jsx';
 
 function RequireAuth({ children }) {
   const { user, loading } = useAuth();
@@ -25,6 +26,7 @@ function RequireAdmin({ children }) {
 export default function App() {
   return (
     <Routes>
+      <Route path="/" element={<Landing />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route element={<RequireAuth><Layout /></RequireAuth>}>
