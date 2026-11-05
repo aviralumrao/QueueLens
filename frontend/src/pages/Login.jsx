@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth.jsx';
 import { Notice } from '../components/Bits.jsx';
+import { ThemeToggle } from '../Theme.jsx';
 
 export default function Login() {
   const { login } = useAuth();
@@ -29,7 +30,10 @@ export default function Login() {
 
   return (
     <main className="auth">
-      <span className="wordmark">QueueLess</span>
+      <div className="auth-header">
+        <span className="wordmark">QueueLess</span>
+        <ThemeToggle />
+      </div>
       <p className="lead">Reserve lab equipment without clashing with anyone else's booking.</p>
       {success && <Notice notice={{ type: 'ok', text: success }} />}
       {error && <Notice notice={{ type: 'err', text: error }} />}

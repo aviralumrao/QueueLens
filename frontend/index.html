@@ -3,8 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" href="data:," />
+    <meta name="theme-color" content="#f5fbef" />
+    <link id="app-favicon" rel="icon" type="image/png" href="/favicon-light.png" />
     <title>QueueLess</title>
+    <script>
+      const savedTheme = localStorage.getItem('queueless-theme');
+      const theme = savedTheme === 'dark' || savedTheme === 'light'
+        ? savedTheme
+        : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.dataset.theme = theme;
+      document.documentElement.style.colorScheme = theme;
+      document.querySelector('#app-favicon').href = `/favicon-${theme}.png`;
+      document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#040403' : '#f5fbef';
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

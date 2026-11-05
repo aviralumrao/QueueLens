@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api.js';
 import { Notice } from '../components/Bits.jsx';
+import { ThemeToggle } from '../Theme.jsx';
 
 export default function Register() {
   const navigate = useNavigate();
@@ -25,7 +26,10 @@ export default function Register() {
 
   return (
     <main className="auth">
-      <span className="wordmark">QueueLess</span>
+      <div className="auth-header">
+        <span className="wordmark">QueueLess</span>
+        <ThemeToggle />
+      </div>
       <p className="lead">Create a student account to start booking equipment.</p>
       {error && <Notice notice={{ type: 'err', text: error }} />}
       <form className="panel" onSubmit={submit}>

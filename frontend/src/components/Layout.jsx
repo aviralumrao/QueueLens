@@ -1,5 +1,6 @@
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../auth.jsx';
+import { ThemeToggle } from '../Theme.jsx';
 
 const cls = ({ isActive }) => (isActive ? 'on' : '');
 
@@ -19,6 +20,7 @@ export default function Layout() {
             {isAdmin && <NavLink to="/admin/equipment" className={cls}>Manage equipment</NavLink>}
           </nav>
           <div className="account">
+            <ThemeToggle />
             <span>{user.email}</span>
             <button type="button" className="link-btn" onClick={logout}>Log out</button>
           </div>
