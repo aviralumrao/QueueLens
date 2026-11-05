@@ -63,7 +63,7 @@ mvn spring-boot:run
 Hibernate creates the tables on first start, and sample users and equipment are added automatically.
 
 ### 3. Frontend
-Copy `frontend/.env.example` to `frontend/.env` and set `VITE_API_BASE_URL` to the backend server's base URL, without a trailing slash or `/api`. For local development, the default is `http://localhost:8080`. All frontend API requests use this value; set it before building the frontend for deployment.
+Copy `frontend/.env.example` to `frontend/.env` and set `VITE_API_BASE_URL` to the backend server's base URL, without a trailing slash or `/api`. For local development, the default is `http://localhost:8080`. All frontend API requests and the authenticated websocket connection use this value; set it before building the frontend for deployment. In production, the backend must allow the frontend's exact origin through `CORS_ALLOWED_ORIGIN` and serve WebSockets over TLS (`wss://`).
 
 In a second terminal:
 ```bash
@@ -87,9 +87,11 @@ Students can also register from the login page. Self-registration always creates
 - Browse equipment with a day timeline showing what is already booked
 - Request a booking for a start and end time
 - View upcoming bookings and history, and cancel a booking
+- See booking approvals and schedule changes update in real time
 
 **Admins**
 - Approve or reject booking requests
+- See new requests and status changes without refreshing
 - Mark equipment as returned, with overdue bookings flagged
 - Add equipment, set it to maintenance or available, delete it
 - Dashboard with totals, status counts and most-booked equipment

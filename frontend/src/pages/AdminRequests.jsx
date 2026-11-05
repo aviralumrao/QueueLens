@@ -3,6 +3,7 @@ import { api } from '../api.js';
 import { useLoad } from '../hooks.js';
 import { range, stamp } from '../format.js';
 import { Loading, Notice, StatusBadge } from '../components/Bits.jsx';
+import { useBookingUpdates } from '../useBookingUpdates.js';
 
 export default function AdminRequests() {
   const { data, error, loading, reload } = useLoad(
@@ -10,6 +11,7 @@ export default function AdminRequests() {
     []
   );
   const [notice, setNotice] = useState(null);
+  const connected = useBookingUpdates(() => reload(), { admin: true });
 
   async function act(fn, message, confirmText) {
     if (confirmText && !window.confirm(confirmText)) return;
@@ -38,6 +40,9 @@ export default function AdminRequests() {
   return (
     <>
       <h1>Requests</h1>
+      <p className={`realtime-status${connected ? ' connected' : ''}`} role="status">
+        <span /> {connected ? 'Live updates on' : 'Connecting to live updates'}
+      </p>
       <Notice notice={notice} />
 
       <dl className="figures">

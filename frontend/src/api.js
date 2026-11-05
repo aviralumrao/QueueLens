@@ -14,6 +14,10 @@ export function hasCredentials() {
   return Boolean(authHeader);
 }
 
+export function getAuthorizationHeader() {
+  return authHeader;
+}
+
 export function setCredentials(email, password) {
   const bytes = new TextEncoder().encode(`${email}:${password}`);
   authHeader = 'Basic ' + btoa(String.fromCharCode(...bytes));

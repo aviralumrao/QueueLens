@@ -4,6 +4,7 @@ import { api } from '../api.js';
 import { useLoad } from '../hooks.js';
 import { range } from '../format.js';
 import { Loading, Notice, StatusBadge } from '../components/Bits.jsx';
+import { useBookingUpdates } from '../useBookingUpdates.js';
 
 export default function MyBookings() {
   const location = useLocation();
@@ -11,6 +12,7 @@ export default function MyBookings() {
   const [notice, setNotice] = useState(
     location.state?.success ? { type: 'ok', text: location.state.success } : null
   );
+  const connected = useBookingUpdates(() => reload(), { personal: true });
 
   async function cancel(id) {
     if (!window.confirm('Cancel this booking?')) return;
@@ -33,6 +35,9 @@ export default function MyBookings() {
   return (
     <>
       <h1>My bookings</h1>
+      <p className={`realtime-status${connected ? ' connected' : ''}`} role="status">
+        <span /> {connected ? 'Live updates on' : 'Connecting to live updates'}
+      </p>
       <Notice notice={notice} />
 
       <section className="section">

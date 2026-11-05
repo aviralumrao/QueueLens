@@ -756,6 +756,25 @@ html[data-theme="dark"] .auth .wordmark::first-letter { color: var(--accent); }
 .landing-footer > a:last-child { font-size: 0.84rem; font-weight: 600; text-decoration: none; }
 .landing-footer > a:last-child span { padding-left: 5px; }
 
+.realtime-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.realtime-status span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #d7a640;
+}
+.realtime-status.connected span {
+  background: var(--malachite);
+  box-shadow: 0 0 0 3px rgba(49, 216, 67, 0.14);
+}
+
 html[data-theme="dark"] .hero-copy > .eyebrow { background: var(--surface); }
 html[data-theme="dark"] .proof-icon,
 html[data-theme="dark"] .availability.green,

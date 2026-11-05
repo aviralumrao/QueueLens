@@ -4,14 +4,20 @@ import { useLoad } from '../hooks.js';
 import { longDay, todayISO } from '../format.js';
 import { DayNav, Loading } from '../components/Bits.jsx';
 import { HourLabels, Legend, Track } from '../components/Timeline.jsx';
+import { useBookingUpdates } from '../useBookingUpdates.js';
 
 export default function EquipmentList() {
   const [params, setParams] = useSearchParams();
   const date = params.get('date') || todayISO();
-  const { data, error, loading } = useLoad(
+  const { data, error, loading, reload } = useLoad(
     () => Promise.all([api.equipment(), api.schedule(date)]),
     [date]
   );
+  useBookingUpdates((update) => {
+    if (update.startTime.slice(0, 10) <= date && update.endTime.slice(0, 10) >= date) {
+      reload();
+    }
+  }, { schedule: true });
 
   return (
     <>

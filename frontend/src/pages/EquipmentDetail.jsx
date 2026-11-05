@@ -5,6 +5,7 @@ import { useLoad } from '../hooks.js';
 import { longDay, shortDay, todayISO } from '../format.js';
 import { DayNav, Loading, Notice } from '../components/Bits.jsx';
 import { HourLabels, Legend, Track } from '../components/Timeline.jsx';
+import { useBookingUpdates } from '../useBookingUpdates.js';
 
 export default function EquipmentDetail() {
   const { id } = useParams();
@@ -16,6 +17,15 @@ export default function EquipmentDetail() {
     () => Promise.all([api.equipmentById(id), api.schedule(date)]),
     [id, date]
   );
+  useBookingUpdates((update) => {
+    if (
+      update.equipmentId === id
+      && update.startTime.slice(0, 10) <= date
+      && update.endTime.slice(0, 10) >= date
+    ) {
+      reload();
+    }
+  }, { schedule: true });
 
   const [start, setStart] = useState('');
   const [end, setEnd] = useState('');

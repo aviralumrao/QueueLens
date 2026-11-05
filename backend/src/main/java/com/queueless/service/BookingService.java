@@ -11,7 +11,11 @@ import com.queueless.exception.ResourceNotFoundException;
 import com.queueless.repository.BookingRepository;
 import com.queueless.repository.EquipmentRepository;
 import com.queueless.repository.UserRepository;
+import com.queueless.realtime.BookingChange;
+import com.queueless.realtime.BookingUpdateEvent;
+import com.queueless.realtime.ScheduleChange;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
@@ -27,13 +31,16 @@ public class BookingService {
     private final BookingRepository bookingRepository;
     private final EquipmentRepository equipmentRepository;
     private final UserRepository userRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     public BookingService(BookingRepository bookingRepository,
                           EquipmentRepository equipmentRepository,
-                          UserRepository userRepository) {
+                          UserRepository userRepository,
+                          ApplicationEventPublisher eventPublisher) {
         this.bookingRepository = bookingRepository;
         this.equipmentRepository = equipmentRepository;
         this.userRepository = userRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional
@@ -61,7 +68,9 @@ public class BookingService {
 
         Booking saved = bookingRepository.save(
                 new Booking(user, equipment, req.startTime(), req.endTime()));
-        return BookingResponse.from(saved);
+        BookingResponse response = BookingResponse.from(saved);
+        publishUpdate("CREATED", response, user.getEmail());
+        return response;
     }
 
     @Transactional(readOnly = true)
@@ -94,7 +103,9 @@ public class BookingService {
             throw new BusinessRuleException("Only PENDING or APPROVED bookings can be cancelled");
         }
         b.setStatus(BookingStatus.CANCELLED);
-        return BookingResponse.from(b);
+        BookingResponse response = BookingResponse.from(b);
+        publishUpdate("CANCELLED", response, b.getUser().getEmail());
+        return response;
     }
 
     @Transactional
@@ -104,7 +115,9 @@ public class BookingService {
             throw new BusinessRuleException("Only PENDING bookings can be approved");
         }
         b.setStatus(BookingStatus.APPROVED);
-        return BookingResponse.from(b);
+        BookingResponse response = BookingResponse.from(b);
+        publishUpdate("APPROVED", response, b.getUser().getEmail());
+        return response;
     }
 
     @Transactional
@@ -114,7 +127,9 @@ public class BookingService {
             throw new BusinessRuleException("Only APPROVED bookings can be completed");
         }
         b.setStatus(BookingStatus.COMPLETED);
-        return BookingResponse.from(b);
+        BookingResponse response = BookingResponse.from(b);
+        publishUpdate("COMPLETED", response, b.getUser().getEmail());
+        return response;
     }
 
     @Transactional(readOnly = true)
@@ -131,5 +146,13 @@ public class BookingService {
     private Booking find(UUID id) {
         return bookingRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Booking not found: " + id));
+    }
+
+    private void publishUpdate(String type, BookingResponse booking, String userEmail) {
+        eventPublisher.publishEvent(new BookingUpdateEvent(
+                userEmail,
+                new BookingChange(type, booking),
+                new ScheduleChange(
+                        booking.equipmentId(), booking.startTime(), booking.endTime(), booking.status())));
     }
 }
