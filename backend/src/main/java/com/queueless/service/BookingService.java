@@ -19,6 +19,8 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
@@ -62,7 +64,9 @@ public class BookingService {
             throw new BusinessRuleException("Equipment is under maintenance");
         }
 
-        if (bookingRepository.existsOverlap(equipment.getId(), ACTIVE, req.startTime(), req.endTime())) {
+        List<Booking> overlapping = bookingRepository.findOverlapping(
+                equipment.getId(), ACTIVE, req.startTime(), req.endTime());
+        if (exceedsCapacity(overlapping, req.startTime(), req.endTime(), equipment.getQuantity())) {
             throw new BookingConflictException("Equipment is already booked for that time slot");
         }
 
@@ -146,6 +150,27 @@ public class BookingService {
     private Booking find(UUID id) {
         return bookingRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Booking not found: " + id));
+    }
+
+    /** Checks peak simultaneous use within the requested interval. Ends sort before starts,
+     * so bookings that meet exactly at a boundary do not consume capacity together. */
+    private static boolean exceedsCapacity(List<Booking> overlapping, LocalDateTime start,
+                                           LocalDateTime end, int capacity) {
+        record Point(LocalDateTime time, int delta) {}
+        List<Point> points = new ArrayList<>();
+        for (Booking booking : overlapping) {
+            LocalDateTime clippedStart = booking.getStartTime().isBefore(start) ? start : booking.getStartTime();
+            LocalDateTime clippedEnd = booking.getEndTime().isAfter(end) ? end : booking.getEndTime();
+            points.add(new Point(clippedStart, 1));
+            points.add(new Point(clippedEnd, -1));
+        }
+        points.sort(Comparator.comparing(Point::time).thenComparingInt(Point::delta));
+        int concurrent = 0;
+        for (Point point : points) {
+            concurrent += point.delta();
+            if (concurrent >= capacity) return true;
+        }
+        return false;
     }
 
     private void publishUpdate(String type, BookingResponse booking, String userEmail) {

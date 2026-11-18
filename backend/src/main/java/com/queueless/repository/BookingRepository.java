@@ -16,17 +16,18 @@ public interface BookingRepository extends JpaRepository<Booking, UUID> {
 
     // Overlap rule: existingStart < requestedEnd AND existingEnd > requestedStart
     // Strict < and > mean back-to-back bookings (12:00 end, 12:00 start) are allowed.
+    // Returns active reservations that intersect the requested half-open interval.
     @Query("""
-            select count(b) > 0 from Booking b
+            select b from Booking b
             where b.equipment.id = :equipmentId
               and b.status in :statuses
               and b.startTime < :requestedEnd
               and b.endTime > :requestedStart
             """)
-    boolean existsOverlap(@Param("equipmentId") UUID equipmentId,
-                          @Param("statuses") Collection<BookingStatus> statuses,
-                          @Param("requestedStart") LocalDateTime requestedStart,
-                          @Param("requestedEnd") LocalDateTime requestedEnd);
+    List<Booking> findOverlapping(@Param("equipmentId") UUID equipmentId,
+                                  @Param("statuses") Collection<BookingStatus> statuses,
+                                  @Param("requestedStart") LocalDateTime requestedStart,
+                                  @Param("requestedEnd") LocalDateTime requestedEnd);
 
     List<Booking> findByUserEmailOrderByStartTimeDesc(String email);
 
