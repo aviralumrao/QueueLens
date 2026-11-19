@@ -85,6 +85,7 @@ export const api = {
   deleteEquipment: (id) => request(`/equipment/${id}`, { method: 'DELETE' }),
 
   schedule: (date) => request(`/schedule?date=${date}`),
+  upcomingBookings: (equipmentId) => request(`/equipment/${equipmentId}/bookings`),
 
   createBooking: (body) => request('/bookings', { method: 'POST', body }),
   myBookings: () => request('/bookings/my'),

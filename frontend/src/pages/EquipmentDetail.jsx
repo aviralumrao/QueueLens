@@ -14,7 +14,7 @@ export default function EquipmentDetail() {
   const date = params.get('date') || todayISO();
 
   const { data, error, loading, reload } = useLoad(
-    () => Promise.all([api.equipmentById(id), api.schedule(date)]),
+    () => Promise.all([api.equipmentById(id), api.schedule(date), api.upcomingBookings(id)]),
     [id, date]
   );
   useBookingUpdates((update) => {
@@ -38,6 +38,32 @@ export default function EquipmentDetail() {
     if (end <= start) {
       setFormError('Start time must be before end time');
       return;
+    }
+    const [equipment, , bookings] = data;
+    const requestedStart = new Date(`${date}T${start}:00`);
+    const requestedEnd = new Date(`${date}T${end}:00`);
+    const points = [
+      { time: requestedStart, delta: 1 },
+      { time: requestedEnd, delta: -1 },
+    ];
+    for (const booking of bookings) {
+      const bookingStart = new Date(booking.startTime);
+      const bookingEnd = new Date(booking.endTime);
+      if (bookingStart < requestedEnd && bookingEnd > requestedStart) {
+        points.push(
+          { time: bookingStart > requestedStart ? bookingStart : requestedStart, delta: 1 },
+          { time: bookingEnd < requestedEnd ? bookingEnd : requestedEnd, delta: -1 },
+        );
+      }
+    }
+    points.sort((a, b) => a.time - b.time || a.delta - b.delta);
+    let concurrent = 0;
+    for (const point of points) {
+      concurrent += point.delta;
+      if (concurrent > equipment.quantity) {
+        setFormError(`Only ${equipment.quantity} ${equipment.quantity === 1 ? 'unit is' : 'units are'} available during part of that time.`);
+        return;
+      }
     }
     setBusy(true);
     try {
